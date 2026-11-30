@@ -4,6 +4,7 @@ import type { Request, Response } from "express"
 import * as environment from "./config/environment.js"
 import { errorHandler } from "./common/middleware/errorHandler.js"
 import sensorsRoutes from "./features/sensors/sensors.routes.js"
+import formRoutes from "./features/form/form.routes.js"
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(express.json());
 
 // Public routes
 app.use("/api/sensors", sensorsRoutes);
+app.use("/api/form", formRoutes);
 
 // Health check
 app.get("/", (req: Request, res: Response) => {

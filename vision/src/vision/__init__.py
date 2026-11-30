@@ -1,6 +1,8 @@
 import os
 from ultralytics import YOLO
 
+# Sample program, replace w/ actual code
+
 def main() -> None:
     print("program start")
 
