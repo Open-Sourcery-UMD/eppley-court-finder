@@ -6,7 +6,7 @@
 
 import type { NextFunction, Request, Response } from "express"
 import { ApiErrorCode } from "eppley-shared/api";
-import { ApiError, ResponseBuilder } from "../../types/api.types.js"
+import { ApiError, ResponseHandler } from "../../types/api.types.js"
 import { NODE_ENV } from "../../config/environment.js";
 
 /**
@@ -25,21 +25,15 @@ export function errorHandler(
 
   if (err instanceof ApiError) {
     // Handle ApiError (from services or controllers)
-    return res.status(err.statusCode).json(
-      ResponseBuilder.error(err.code, err.message)
-    );
+    return ResponseHandler.error(res, err.code, err.message);
   } else if (err instanceof Error) {
     // Handle generic Error
     console.error("[Unhandled Error]", err.message, err.stack);
-    return res.status(500).json(
-      ResponseBuilder.error(ApiErrorCode.INTERNAL_ERROR, "Internal server error")
-    );
+    ResponseHandler.error(res, ApiErrorCode.INTERNAL_ERROR, "Internal server error");
   } else {
     // Unknown error type
     console.error("[Unknown Error Type]", err);
-    res.status(500).json(
-      ResponseBuilder.error(ApiErrorCode.INTERNAL_ERROR, "An unexpected error occurred")
-    );
+    ResponseHandler.error(res, ApiErrorCode.INTERNAL_ERROR, "An unexpected error occurred");
   }
 }
 

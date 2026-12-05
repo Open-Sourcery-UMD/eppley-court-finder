@@ -7,25 +7,26 @@ export type ApiResponse<T = any> = {
 } | {
   success: false;
   error: {
-    code: string;
+    code: ApiCode;
     message: string;
     details?: Record<string, string>;
   };
 }
 
-export enum ApiErrorCode {
-  // Auth errors
-  INVALID_CREDENTIALS = "INVALID_CREDENTIALS",
-  UNAUTHORIZED = "UNAUTHORIZED",
+export enum ApiCode {
+  SUCCESS = 200,
 
-  // Validation errors
-  INVALID_INPUT = "INVALID_INPUT",
-  VALIDATION_ERROR = "VALIDATION_ERROR",
+  // Auth
+  INVALID_CREDENTIALS = 401,
+  UNAUTHORIZED = 403,
 
-  // Resource errors
-  NOT_FOUND = "NOT_FOUND",
+  // Validation
+  INVALID_INPUT = 400,
 
-  // Server errors
-  INTERNAL_ERROR = "INTERNAL_ERROR",
-  SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE",
+  // Resource
+  NOT_FOUND = 404,
+
+  // Server
+  INTERNAL_ERROR = 500,
+  SERVICE_UNAVAILABLE = 503,
 }

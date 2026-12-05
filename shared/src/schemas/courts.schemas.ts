@@ -1,64 +1,102 @@
 /**
  * Court domain schemas
- * Covers: active courts, per-sport court availability
+ * Covers: active courts, per-sport court availability and occupancy
  */
 
 import { z } from "zod";
 
-/*
-  The only possible data source we have for this is QR code forms,
-  as there are not enough sensors
-*/
 
-// export const PickleballCourtsSchema = z.object({
-//   type: z.literal("Pickleball"),
-//   id: z.number(),
-//   available: z.string(),
-//   availableSince: z.iso.datetime(),
-//   occupiedSince: z.iso.datetime()
-// });
-
-// export type PickleballCourtsSchemaType = z.infer<typeof PickleballCourtsSchema>;
-
-// export const TennisCourtsSchema = z.object({
-//   type: z.literal("Tennis"),
-//   id: z.number(),
-//   available: z.string(),
-//   availableSince: z.iso.datetime(),
-//   occupiedSince: z.iso.datetime(),
-//   pickleball: z.array(PickleballCourtsSchema) // Array of Pickleball objects
-// });
-
-// export type TennisCourtsSchemaType = z.infer<typeof TennisCourtsSchema>;
-
-export const BadmintonCourtsSchema = z.object({
-  type: z.literal("Badminton"),
-  id: z.number(),
-  available: z.string(),
-  availableSince: z.iso.datetime(),
-  occupiedSince: z.iso.datetime()
+export const CourtBaseSchema = z.object({
+  courtId: z.number(),
+  occupancyCount: z.number().int().min(0),
+  errorMargin: z.number().positive(),
+  lastUpdated: z.iso.datetime()
 });
 
-export type BadmintonCourtsSchemaType = z.infer<typeof BadmintonCourtsSchema>;
+/**
+  Unified Court Schema (for cross-sport queries)
+  
+  Uses discriminated union based on sport type
+*/
+export type CourtBaseType = z.infer<typeof CourtBaseSchema>;
+
+
+export const BadmintonCourtSchema = CourtBaseSchema;
+
+/**
+  Badminton Courts Schema (ACTIVE)
+  
+  Data source: ESP32 camera sensors + QR code forms
+  
+  Structure:
+  - Per-court occupancy count with uncertainty margin
+  - Timestamp of last update
+*/
+export type BadmintonCourtType = z.infer<typeof BadmintonCourtSchema>;
+
 
 /*
-  Unlikely to use racquetball data as racquetball courts are almost always empty
+  Pickleball Courts Schema (COMMENTED - READY FOR IMPLEMENTATION)
+  
+  Data source: ESP32 camera sensors + QR code forms
+  
+  Structure mirrors badminton schema but for pickleball courts
 */
 
-// export const RacquetballCourtsSchema = z.object({
-//   type: z.literal("Racquetball"),
-//   id: z.number(),
-//   available: z.string(),
-//   availableSince: z.iso.datetime(),
-//   occupiedSince: z.iso.datetime()
+// export const PickleballCourtSchema = z.object({
+//   courtId: z.number(),
+//   occupancyCount: z.number().int().min(0),
+//   errorMargin: z.number().positive(),
+//   lastUpdated: z.iso.datetime()
 // });
 
-// export type RacquetballCourtsSchemaType = z.infer<typeof RacquetballCourtsSchema>;
+// export type PickleballCourtType = z.infer<typeof PickleballCourtSchema>;
+
+
+/*
+  Tennis Courts Schema (COMMENTED - READY FOR IMPLEMENTATION)
+  
+  Data source: QR code forms only (no sensors available for tennis)
+  
+  Structure mirrors badminton schema but for tennis courts
+*/
+
+// export const TennisCourtSchema = z.object({
+//   courtId: z.number(),
+//   occupancyCount: z.number().int().min(0),
+//   errorMargin: z.number().positive(),
+//   lastUpdated: z.iso.datetime()
+// });
+
+// export type TennisCourtType = z.infer<typeof TennisCourtSchema>;
+
+
+/*
+  Active Courts Schema (for frontend display)
+  
+  Aggregates all court types into a single response structure
+*/
 
 // export const ActiveCourtsSchema = z.object({
-//   tennis: z.array(TennisCourtsSchema),
-//   badminton: z.array(BadmintonCourtsSchema),
-//   racquetball: z.array(RacquetballCourtsSchema)
+//   badminton: z.array(BadmintonCourtSchema),
+//   pickleball: z.array(PickleballCourtSchema),
+//   tennis: z.array(TennisCourtSchema)
 // });
 
-// export type ActiveCourtsSchemaType = z.infer<typeof ActiveCourtsSchema>;
+// export type ActiveCourtsType = z.infer<typeof ActiveCourtsSchema>;
+
+
+// /*
+//   Court Availability Schema (for booking systems)
+  
+//   Tracks court availability status separately from occupancy
+// */
+
+// export const CourtAvailabilitySchema = z.object({
+//   courtId: z.number(),
+//   sportType: z.enum(["badminton", "pickleball", "tennis"]),
+//   isAvailable: z.boolean(),
+//   lastChecked: z.iso.datetime()
+// });
+
+// export type CourtAvailabilityType = z.infer<typeof CourtAvailabilitySchema>;

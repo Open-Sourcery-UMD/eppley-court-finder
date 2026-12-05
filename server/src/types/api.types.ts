@@ -3,7 +3,8 @@
  * All endpoints should return ApiResponse<T> format
  */
 
-import { ApiErrorCode, type ApiResponse } from "eppley-shared/api"
+import type { Request, Response } from "express"
+import { ApiCode, type ApiResponse } from "eppley-shared/api"
 
 /**
  * Structured error class for API errors
@@ -11,8 +12,7 @@ import { ApiErrorCode, type ApiResponse } from "eppley-shared/api"
  */
 export class ApiError extends Error {
   constructor(
-    public code: ApiErrorCode,
-    public statusCode: number,
+    public code: ApiCode,
     message: string
   ) {
     super(message);
@@ -23,24 +23,25 @@ export class ApiError extends Error {
 /**
  * Response builder for consistent API responses
  */
-export class ResponseBuilder {
-  static success<T>(data: T): ApiResponse<T> {
-    return {
+export class ResponseHandler {
+  static success<T>(res: Response, data: T) {
+    return res.status(200).json({
       success: true,
       data,
-    };
+    } satisfies ApiResponse<T>);
   }
 
   static error(
-    apiErrorCode: ApiErrorCode,
+    res: Response,
+    code: ApiCode,
     message: string
-  ): ApiResponse {
-    return {
+  ) {
+    return res.status(code).json({
       success: false,
       error: {
-        code: apiErrorCode,
+        code: code,
         message,
       },
-    };
+    } satisfies ApiResponse);
   }
 }
