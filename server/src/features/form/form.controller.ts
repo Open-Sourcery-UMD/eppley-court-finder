@@ -12,7 +12,7 @@ import {
   type BadmintonQRFormType as Badminton,
   type TennisPickleballQRFormType as TennisPickleball
 } from "eppley-shared/schemas/form"
-import { ApiErrorCode } from "eppley-shared/api";
+import { ApiCode } from "eppley-shared/api";
 import { supabase } from "../../config/environment.js";
 
 /**
@@ -31,7 +31,7 @@ export const postFormData = asyncHandler(async (req: Request, res: Response) => 
     // Tennis/Pickleball: Use combined schema
     const result = TennisPickleballSchema.safeParse(req.body);
     if (!result.success) {
-      throw new ApiError(ApiErrorCode.INVALID_INPUT,
+      throw new ApiError(ApiCode.INVALID_INPUT,
         "Invalid tennis/pickleball form format");
     }
     parsedData = result.data satisfies TennisPickleball;
@@ -39,7 +39,7 @@ export const postFormData = asyncHandler(async (req: Request, res: Response) => 
     // Badminton: Use badminton-specific schema (default)
     const result = BadmintonSchema.safeParse(req.body);
     if (!result.success) {
-      throw new ApiError(ApiErrorCode.INVALID_INPUT,
+      throw new ApiError(ApiCode.INVALID_INPUT,
         "Invalid badminton form format");
     }
     parsedData = result.data satisfies Badminton;

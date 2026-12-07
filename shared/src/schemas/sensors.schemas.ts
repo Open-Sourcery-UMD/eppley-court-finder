@@ -7,7 +7,7 @@ import { z } from "zod";
 
 const OccupancyDataSchema = z.object({
   count: z.int().min(0),
-  errorMargin: z.number().positive()
+  errorMargin: z.number().nonnegative()
 });
 
 /**

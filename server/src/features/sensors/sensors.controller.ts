@@ -25,7 +25,6 @@ export const postBadmintonCourts = asyncHandler(async (req: Request, res: Respon
   if (parsed.type === "error") {
     throw new ApiError(ApiCode.INVALID_INPUT, "Invalid sensor format");
   }
-
   // Prepare data for Supabase storage
   const processed = processImageData(parsed);
   const sensorData = prepareSensorData(processed);
@@ -45,7 +44,7 @@ async function sendToSupabase(sensorData: any): Promise<void> {
   // TODO: Implement actual Supabase insert once database schema is designed
   
   // Example implementation (to be replaced with actual DB operations):
-  /*
+  
   const { error } = await supabase
     .from("sensor_readings")
     .insert({
@@ -56,7 +55,7 @@ async function sendToSupabase(sensorData: any): Promise<void> {
     });
 
   if (error) {
-    console.error("[Sensor Controller] Supabase insert failed:", error);
+    throw new Error("[Sensor Controller] Supabase insert failed:", error);
   }
-  */
+ 
 }

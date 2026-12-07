@@ -2,26 +2,11 @@
  * Unit and integration tests for features/sensors/*
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect } from "vitest"
 import request from "supertest"
 import app from "../../server.js"
-import { supabase } from "../../config/environment.js"
 import type { SensorData, SensorImageData } from "eppley-shared/schemas/sensors"
 import { ApiCode } from "eppley-shared/api"
-
-// Mock Supabase before any tests run
-vi.mock("../../config/environment.js", async (importOriginal: () => Promise<{}>) => {
-  const original = await importOriginal();
-  return {
-    ...original,
-    supabase: {
-      from: vi.fn().mockReturnValue({
-        insert: vi.fn().mockResolvedValue({ success: true }),
-        select: vi.fn().mockResolvedValue([])
-      })
-    }
-  };
-});
 
 // ============================================================================
 // Sensor Count Tests (On-Device Processing)
@@ -119,7 +104,7 @@ describe('Sensor count - On-Device Processing', () => {
         wifiSignalStrength: -42,
         imageQualityScore: 0.92
       }
-    };
+    }; // Intentionally missing benched to test rejection
 
     const response = await request(app)
       .post('/api/sensors/badminton')
@@ -225,7 +210,12 @@ describe('Error Margin Calculations', () => {
         2: { count: 4, errorMargin: 1.2 },   // sqrt( (1*0.6)^2 + (1*0.8)^2 ) ≈ 1.0
         3: { count: 2, errorMargin: 0.5 }
       },
-      lastUpdated: new Date().toISOString()
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
+      lastUpdated: new Date().toISOString(),
+      metadata: {
+        sensorMode: "data",
+        processingStatus: "success"
+      }
     } satisfies SensorData;
 
     const response = await request(app)
@@ -241,8 +231,9 @@ describe('Error Margin Calculations', () => {
       courts: {
         1: { count: 3, errorMargin: 0 } // Invalid: must be positive
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString()
-    } satisfies SensorData;
+    };
 
     const response = await request(app)
       .post('/api/sensors/badminton')
@@ -265,6 +256,7 @@ describe('Metadata Fields', () => {
       courts: {
         1: { count: 2, errorMargin: 0.5 }
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString(),
       metadata: {
         sensorMode: "data",
@@ -285,6 +277,7 @@ describe('Metadata Fields', () => {
       courts: {
         1: { count: 2, errorMargin: 0.5 }
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString(),
       metadata: {
         sensorMode: "data",
@@ -305,6 +298,7 @@ describe('Metadata Fields', () => {
       courts: {
         1: { count: 2, errorMargin: 0.5 }
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString(),
       metadata: {
         sensorMode: "data",
@@ -335,6 +329,7 @@ describe('Supabase Integration', () => {
         1: { count: 2, errorMargin: 0.5 },
         2: { count: 4, errorMargin: 0.8 }
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString(),
       metadata: {
         sensorMode: "data",
@@ -355,6 +350,7 @@ describe('Supabase Integration', () => {
       courts: {
         1: { count: 2, errorMargin: 0.5 }
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString(),
       metadata: {
         sensorMode: "data",
@@ -379,7 +375,7 @@ describe('Supabase Integration', () => {
 describe('Validation Errors', () => {
 
   it('should return error code for missing required fields', async () => {
-    const payload = {}; // Missing courts and lastUpdated
+    const payload = {}; // Missing courts, benched, lastUpdated, and metadata
 
     const response = await request(app)
       .post('/api/sensors/badminton')
@@ -395,6 +391,7 @@ describe('Validation Errors', () => {
       courts: {
         1: { count: 2, errorMargin: 0.5 }
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: "not-a-valid-date" // Invalid ISO date
     };
 
@@ -410,6 +407,7 @@ describe('Validation Errors', () => {
       courts: {
         1: { count: 2.5, errorMargin: 0.5 } // Invalid: must be integer
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString()
     };
 
@@ -434,8 +432,9 @@ describe('Edge Cases', () => {
       courts: {
         1: { count: 0, errorMargin: 0.3 } // Valid: empty court
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString()
-    } satisfies SensorData;
+    };
 
     const response = await request(app)
       .post('/api/sensors/badminton')
@@ -449,8 +448,9 @@ describe('Edge Cases', () => {
       courts: {
         1: { count: 50, errorMargin: 3.2 } // Large crowd
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString()
-    } satisfies SensorData;
+    };
 
     const response = await request(app)
       .post('/api/sensors/badminton')
@@ -467,8 +467,9 @@ describe('Edge Cases', () => {
         3: { count: 1, errorMargin: 0.3 },
         4: { count: 6, errorMargin: 1.1 }
       },
+      benched: { count: 1, errorMargin: 0.4 }, // Required field
       lastUpdated: new Date().toISOString()
-    } satisfies SensorData;
+    };
 
     const response = await request(app)
       .post('/api/sensors/badminton')

@@ -10,7 +10,7 @@ import {
   type SensorData,
   type SensorImageData
 } from "eppley-shared/schemas/sensors"
-import { ApiErrorCode } from "eppley-shared/api";
+import { ApiCode } from "eppley-shared/api";
 import { supabase } from "../../config/environment.js";
 import { ApiError } from "../../types/api.types.js";
 
@@ -49,7 +49,7 @@ export function verifySensorInput(body: Request["body"]): VerificaionResult {
       };
     }
   }
-  throw new ApiError(ApiErrorCode.INVALID_INPUT, "Invalid sensor format");
+  throw new ApiError(ApiCode.INVALID_INPUT, "Invalid sensor format");
 }
 
 /**
@@ -57,20 +57,32 @@ export function verifySensorInput(body: Request["body"]): VerificaionResult {
  */
 export function processImageData(sensorData: SensorResult): SensorData {
   if (sensorData.type === "image") {
-    // call the YOLO model and process the image
-    throw new Error("todo");
+    // TODO: Implement YOLO model processing here
+    // For now, return a placeholder structure - in production this would call the ML model
+    throw new Error("YOLO image processing not implemented yet");
   } else {
     return sensorData.data;
   }
 }
 
 /**
- * Prepare sensor data for database storage
- * 
- * @param sensorData - Parsed sensor data from validation
- * @returns Structured data ready for Supabase insert
+ * Process SensorData into database schema
  */
-export function prepareSensorData(sensorData: SensorData): { courts: Record<number, any>, metadata: any } {
-    throw new Error("todo");
-  // return { courts, benched, metadata };
+export function prepareSensorData(sensorData: SensorData) {
+  const benched = sensorData.benched || null;
+  
+  // Prepare court data structure
+  const courts: Record<number, any> = {};
+  for (const [courtId, occupancy] of Object.entries(sensorData.courts)) {
+    courts[parseInt(courtId)] = {
+      occupancy: occupancy.count,
+      errorMargin: occupancy.errorMargin
+    };
+  }
+  
+  return {
+    courts,
+    benched,
+    metadata: sensorData.metadata
+  };
 }
